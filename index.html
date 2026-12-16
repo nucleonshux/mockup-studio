@@ -72,9 +72,9 @@
   <script src="jszip.min.js"></script>
   <script>
     const $ = id => document.getElementById(id), assets = {};
-    const defaults = {base:'素材底图.png',mask:'素材图片蒙版.png',noise:'素材图片噪声.png',shadow:'高反差.png',bg:'背景图.png',side:'素材底图2.png',detailBg:'详情底图.png',innerShadow:'内阴影.png',ddBg:'多多背景图.png',ddDetail:'多多详情.png',wmT1:'t1.png',wmT2:'t2.png',whiteBg:'白底图x.png',shortBg:'碳纤维模具/dtxq.png'};
+    const defaults = {base:'素材底图.png',mask:'素材图片蒙版.png',noise:'素材图片噪声.png',shadow:'高反差.png',bg:'背景图.png',side:'素材底图2.png',detailBg:'详情底图.png',innerShadow:'内阴影.png',ddBg:'多多背景图.png',ddDetail:'多多详情new.png',wmT1:'t1.png',wmT2:'t2.png',whiteBg:'白底图x.png',shortBg:'碳纤维模具/dtxq.png'};
     let mold='clear'; const moldSets={ clear:{base:'素材底图.png',mask:'素材图片蒙版.png',side:'素材底图2.png',shadow:'高反差.png',detailBg:'详情底图.png'}, carbon:{base:'碳纤维模具/素材底图.png',mask:'碳纤维模具/素材图片蒙版.png',side:'碳纤维模具/素材底图2.png',shadow:'碳纤维模具/阴影.png',detailBg:'碳纤维模具/txq.png',perspBg:'碳纤维模具/透视底.png',perspMaskL:'碳纤维模具/透视蒙版左.png',perspMaskR:'碳纤维模具/透视蒙版右.png',perspShadow:'碳纤维模具/透视阴影.png'} };
-    async function setMold(m){ mold=m; $('moldClear').classList.toggle('on',m==='clear'); $('moldCarbon').classList.toggle('on',m==='carbon'); if(m==='carbon'){ $('scale').value=95; $('scaleText').textContent='95%'; $('offset').value=5; $('offsetText').textContent='5%'; } else { $('scale').value=100; $('scaleText').textContent='100%'; $('offset').value=0; $('offsetText').textContent='0%'; } $('status').textContent='正在加载'+(m==='carbon'?'碳纤维黑磨砂':'透明壳')+'模具素材…'; const keys=['base','mask','side','shadow','detailBg']; if(m==='carbon') keys.push('perspBg','perspMaskL','perspMaskR','perspShadow'); await Promise.all(keys.map(async k=>{ assets[k]=await load(moldSets[m][k]+'?v=37'); })); drawAll(); }
+    async function setMold(m){ mold=m; $('moldClear').classList.toggle('on',m==='clear'); $('moldCarbon').classList.toggle('on',m==='carbon'); if(m==='carbon'){ $('scale').value=95; $('scaleText').textContent='95%'; $('offset').value=5; $('offsetText').textContent='5%'; } else { $('scale').value=100; $('scaleText').textContent='100%'; $('offset').value=0; $('offsetText').textContent='0%'; } $('status').textContent='正在加载'+(m==='carbon'?'碳纤维黑磨砂':'透明壳')+'模具素材…'; const keys=['base','mask','side','shadow','detailBg']; if(m==='carbon') keys.push('perspBg','perspMaskL','perspMaskR','perspShadow'); await Promise.all(keys.map(async k=>{ assets[k]=await load(moldSets[m][k]+'?v=38'); })); drawAll(); }
     const load = src => new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('素材无法加载：'+src)); i.src=src; });
     const fit = (ctx,img,x,y,w,h,cover=true) => { const r=cover?Math.max(w/img.width,h/img.height):Math.min(w/img.width,h/img.height); const nw=img.width*r,nh=img.height*r; ctx.drawImage(img,x+(w-nw)/2,y+(h-nh)/2,nw,nh); };
     let version='taobao'; const drawBg=(x,w,h)=>{ const img=version==='duoduo'?assets.ddBg:assets.bg, bs=+$('bgScale').value/100, r=Math.max(w/img.width,h/img.height)*bs, nw=img.width*r, nh=img.height*r; x.drawImage(img,(w-nw)/2,(h-nh)/2,nw,nh); };
@@ -191,13 +191,13 @@
       })});
       // 05 详情图：详情底图(1200x5615) + 正侧组合图按参考图6位置(216,2207,800x800)叠放
       // 05 详情图：按版本选底图与产品位置
-      const dc=$('detail'); dc.height = (version==='duoduo')?3400:5615;
+      const dc=$('detail'); dc.height = (version==='duoduo')?2806:5615;
       drawTo('detail',(x,w,h)=>{ const ov=+$('overall').value/100, ox=+$('detailX').value, oy=+$('detailY').value;
-      if(version==='duoduo'){ x.drawImage(assets.ddDetail,0,0,w,h); const bs=1090*ov,nx=55+1090/2-bs/2+ox,ny=1235+1090/2-bs/2+oy; x.drawImage(dev,nx,ny,bs,bs); }
+      if(version==='duoduo'){ x.drawImage(assets.ddDetail,0,0,w,h); const bs=1090*ov,nx=600-bs/2+ox,ny=1150-bs/2+oy; x.drawImage(dev,nx,ny,bs,bs); }
       else { x.drawImage(assets.detailBg,0,0,w,h); x.save(); x.translate(ox,oy); x.translate(600,2612); x.scale(ov,ov); x.translate(-600,-2612);
         x.drawImage(assets.side,464,206,148,1624,405,2290,60,656); x.drawImage(dev,297,2225,774,774); x.restore(); } });
       drawShortDetail(dev);
-      const ds=document.getElementById('detailScroll'); if(ds){ const dh=ds.clientWidth*(dc.height)/1200; const cy=(version==='duoduo')?1700:2600; requestAnimationFrame(()=>{ ds.scrollTop=dh*(cy/dc.height)-ds.clientHeight/2; }); }
+      const ds=document.getElementById('detailScroll'); if(ds){ const dh=ds.clientWidth*(dc.height)/1200; const cy=(version==='duoduo')?1150:2600; requestAnimationFrame(()=>{ ds.scrollTop=dh*(cy/dc.height)-ds.clientHeight/2; }); }
       $('status').textContent='已生成 · 可直接下载 PNG';
     }
     ['art','base','mask','noise','bg','side'].forEach(k=>$(k).addEventListener('change',e=>e.target.files[0]&&setFile(k,e.target.files[0])));
@@ -231,7 +231,7 @@ $('wmY').addEventListener('input',()=>{ let v=+$('wmY').value; if(Math.abs(v)<=4
     $('tb').onclick=()=>{version='taobao';$('tb').classList.add('on');$('dd').classList.remove('on');drawAll();};$('dd').onclick=()=>{version='duoduo';$('dd').classList.add('on');$('tb').classList.remove('on');drawAll();};$('reset').onclick=init;
     $('moldClear').onclick=()=>setMold('clear');$('moldCarbon').onclick=()=>setMold('carbon');
     $('usePin').onclick=()=>{ const u=$('pinUrl').value.trim(); if(!u){$('status').textContent='请先粘贴图片地址';return;} const img=new Image(); img.crossOrigin='anonymous'; img.onload=()=>{assets.art=img;drawAll();$('status').textContent='已应用图片';}; img.onerror=()=>{$('status').textContent='加载失败';}; img.src='https://images.weserv.nl/?url='+encodeURIComponent(u.replace(/^https?:\/\//,'')); }
-    async function init(){ mold='clear';$('moldClear').classList.add('on');$('moldCarbon').classList.remove('on'); try { $('status').textContent='正在载入默认素材…'; await Promise.all(Object.entries(defaults).map(async ([k,v])=>{ assets[k]=await load(v+'?v=37'); })); drawAll(); } catch(e) { $('status').textContent=e.message; } }
+    async function init(){ mold='clear';$('moldClear').classList.add('on');$('moldCarbon').classList.remove('on'); try { $('status').textContent='正在载入默认素材…'; await Promise.all(Object.entries(defaults).map(async ([k,v])=>{ assets[k]=await load(v+'?v=38'); })); drawAll(); } catch(e) { $('status').textContent=e.message; } }
     init();
   </script>
 </body></html>
